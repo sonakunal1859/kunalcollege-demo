@@ -1,10 +1,14 @@
 import express from 'express';
 import cors from 'cors';
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import db from './db.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
+const PLACEHOLDER_SECRETS = ['', 'change-this-secret'];
+const JWT_SECRET = PLACEHOLDER_SECRETS.includes(process.env.JWT_SECRET ?? '')
+  ? crypto.randomBytes(32).toString('hex')
+  : process.env.JWT_SECRET;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const app = express();
