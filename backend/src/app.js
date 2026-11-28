@@ -101,6 +101,9 @@ app.post('/api/admin/courses', auth, (req, res) => {
   const err = requireFields(req.body, ['name', 'duration', 'fees', 'description']);
   if (err) return res.status(400).json({ error: err });
   const { name, duration, fees, description } = req.body;
+  if (!Number.isInteger(Number(fees)) || Number(fees) < 0) {
+    return res.status(400).json({ error: 'Fees must be a non-negative whole number' });
+  }
   const info = db
     .prepare('INSERT INTO courses (name, duration, fees, description) VALUES (?, ?, ?, ?)')
     .run(name, duration, Number(fees), description);

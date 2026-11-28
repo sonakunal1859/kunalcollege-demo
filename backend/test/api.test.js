@@ -48,3 +48,9 @@ test('admin routes require login', async () => {
   assert.equal(list[0].name, 'Ravi');
   assert.equal(list[0].course_name, 'B.Sc Computer Science');
 });
+
+test('course fees must be non-negative', async () => {
+  const { token } = await (await post('/auth/login', { username: 'admin', password: 'admin123' })).json();
+  const res = await post('/admin/courses', { name: 'X', duration: '1 Year', fees: -5, description: 'd' }, token);
+  assert.equal(res.status, 400);
+});
