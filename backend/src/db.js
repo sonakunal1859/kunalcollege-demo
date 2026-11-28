@@ -52,9 +52,13 @@ if (isNewDb) {
 }
 
 const adminUser = process.env.ADMIN_USERNAME || 'admin';
-db.prepare(
-  `INSERT INTO admins (username, password_hash) VALUES (?, ?)
-   ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash`,
-).run(adminUser, bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'admin123', 10));
+if (process.env.ADMIN_PASSWORD) {
+  db.prepare(
+    `INSERT INTO admins (username, password_hash) VALUES (?, ?)
+     ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash`,
+  ).run(adminUser, bcrypt.hashSync(process.env.ADMIN_PASSWORD, 10));
+} else if (db.prepare('SELECT COUNT(*) AS c FROM admins').get().c === 0) {
+  db.prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)').run(adminUser, bcrypt.hashSync('admin123', 10));
+}
 
 export default db;
