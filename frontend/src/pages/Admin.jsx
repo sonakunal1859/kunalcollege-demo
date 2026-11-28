@@ -96,11 +96,11 @@ function Dashboard({ token, onLogout }) {
 
       {tab === 'admissions' && (
         <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Course</th><th>Date</th><th>Status</th></tr></thead>
+          <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Course</th><th>Message</th><th>Date</th><th>Status</th></tr></thead>
           <tbody>
             {admissions.map((a) => (
               <tr key={a.id}>
-                <td>{a.id}</td><td>{a.name}</td><td>{a.email}</td><td>{a.phone}</td><td>{a.course_name}</td><td>{a.created_at}</td>
+                <td>{a.id}</td><td>{a.name}</td><td>{a.email}</td><td>{a.phone}</td><td>{a.course_name}</td><td>{a.message}</td><td>{a.created_at}</td>
                 <td>
                   <select value={a.status} onChange={(e) => setAdmissionStatus(a.id, e.target.value)}>
                     <option value="pending">pending</option>
