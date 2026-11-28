@@ -4,6 +4,8 @@ import bcrypt from 'bcryptjs';
 const db = new Database(process.env.DB_FILE || 'college.db');
 db.pragma('journal_mode = WAL');
 
+const isNewDb = !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'courses'").get();
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS courses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
