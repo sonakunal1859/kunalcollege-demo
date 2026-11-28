@@ -39,7 +39,7 @@ db.exec(`
   );
 `);
 
-if (db.prepare('SELECT COUNT(*) AS c FROM courses').get().c === 0) {
+if (isNewDb) {
   const insert = db.prepare('INSERT INTO courses (name, duration, fees, description) VALUES (?, ?, ?, ?)');
   [
     ['B.Sc Computer Science', '3 Years', 45000, 'Programming, data structures, databases and web development.'],
@@ -52,11 +52,9 @@ if (db.prepare('SELECT COUNT(*) AS c FROM courses').get().c === 0) {
 }
 
 const adminUser = process.env.ADMIN_USERNAME || 'admin';
-if (!db.prepare('SELECT 1 FROM admins WHERE username = ?').get(adminUser)) {
-  db.prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)').run(
-    adminUser,
-    bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'admin123', 10),
-  );
-}
+db.prepare(
+  `INSERT INTO admins (username, password_hash) VALUES (?, ?)
+   ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash`,
+).run(adminUser, bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'admin123', 10));
 
 export default db;
